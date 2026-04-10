@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GestHor — Ingreso</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 48px 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+        .logo { text-align: center; margin-bottom: 32px; }
+        .logo-icon {
+            width: 56px; height: 56px;
+            background: #1e40af;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+        .logo-icon svg { width: 28px; height: 28px; fill: white; }
+        .logo h1 { font-size: 22px; font-weight: 700; color: #1e293b; }
+        .logo p { font-size: 14px; color: #64748b; margin-top: 4px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px; }
+        input {
+            width: 100%; padding: 12px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px; font-size: 15px;
+            color: #1e293b; outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus { border-color: #1e40af; }
+        .btn {
+            width: 100%; padding: 13px;
+            background: #1e40af; color: white;
+            border: none; border-radius: 10px;
+            font-size: 16px; font-weight: 600;
+            cursor: pointer; transition: background 0.2s; margin-top: 8px;
+        }
+        .btn:hover { background: #1e3a8a; }
+        .mensaje { text-align: center; margin-top: 16px; font-size: 14px; color: #ef4444; min-height: 20px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24"><path d="M8 2v3M16 2v3M3 8h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>
+            </div>
+            <h1>GestHor</h1>
+            <p>Sistema de gestión escolar</p>
+        </div>
+        <form id="formLogin">
+            <div class="form-group">
+                <label>Usuario</label>
+                <input type="text" id="username" placeholder="Usuario" required>
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn" id="btnLogin">Ingresar</button>
+        </form>
+        <p class="mensaje" id="mensaje"></p>
+    </div>
+    <script src="login.js"></script>
+</body>
+</html>
+
+
+
+

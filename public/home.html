@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GestHor — Panel Docente</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            color: #1e293b;
+        }
+
+        header {
+            background: #1e40af;
+            color: white;
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .header-left h1 { font-size: 18px; font-weight: 700; }
+        .header-left span { font-size: 14px; opacity: 0.8; }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.25); }
+
+        .estado-banner {
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .estado-pendiente { background: #fef3c7; color: #92400e; }
+        .estado-enviado { background: #dbeafe; color: #1e40af; }
+        .estado-aprobado { background: #d1fae5; color: #065f46; }
+
+        .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-pendiente { background: #f59e0b; }
+        .dot-enviado { background: #3b82f6; }
+        .dot-aprobado { background: #10b981; }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 24px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .tab.activo { color: #1e40af; border-bottom-color: #1e40af; }
+        .tab:hover { color: #1e40af; }
+
+        .contenido { padding: 24px; max-width: 900px; margin: 0 auto; }
+
+        .panel { display: none; }
+        .panel.activo { display: block; }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #1e293b;
+        }
+
+        /* GRILLA DISPONIBILIDAD */
+        .grilla-container { overflow-x: auto; }
+
+        .grilla {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 500px;
+        }
+
+        .grilla th {
+            background: #1e40af;
+            color: white;
+            padding: 10px 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .grilla td {
+            width: 70px;
+            height: 40px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #94a3b8;
+            transition: background 0.15s;
+        }
+
+        .grilla td:first-child {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+            font-size: 12px;
+            cursor: default;
+            width: 90px;
+        }
+
+        .grilla td.activo {
+            background: #10b981;
+            color: white;
+        }
+
+        .grilla td:not(:first-child):hover:not(.activo) {
+            background: #dbeafe;
+        }
+
+        /* CHECKBOXES MATERIAS Y CURSOS */
+        .check-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .check-item:hover { border-color: #1e40af; background: #eff6ff; }
+        .check-item.seleccionado { border-color: #1e40af; background: #eff6ff; }
+
+        .check-item input { accent-color: #1e40af; width: 16px; height: 16px; }
+        .check-item span { font-size: 14px; }
+
+        /* OTRAS ESCUELAS */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus { border-color: #1e40af; }
+
+        .btn-agregar {
+            padding: 10px 20px;
+            background: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .lista-escuelas { margin-top: 16px; }
+
+        .escuela-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .btn-eliminar {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0 4px;
+        }
+
+        /* BOTÓN ENVIAR */
+        .btn-enviar {
+            width: 100%;
+            padding: 14px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn-enviar:hover { background: #059669; }
+        .btn-enviar:disabled { background: #94a3b8; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <h1>GestHor</h1>
+        <span id="nombreUsuario"></span>
+    </div>
+    <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+</header>
+
+<div class="estado-banner pendiente" id="estadoBanner"></div>
+
+<div class="tabs">
+    <div class="tab activo" onclick="cambiarTab('disponibilidad', this)">Disponibilidad</div>
+    <div class="tab" onclick="cambiarTab('materias', this)">Materias</div>
+    <div class="tab" onclick="cambiarTab('cursos', this)">Cursos</div>
+    <div class="tab" onclick="cambiarTab('otras', this)">Otras escuelas</div>
+    <div class="tab" onclick="cambiarTab('enviar', this)">Enviar</div>
+</div>
+
+<div class="contenido">
+
+    <!-- DISPONIBILIDAD -->
+    <div class="panel activo" id="panel-disponibilidad">
+        <div class="card">
+            <h2>Marcá los horarios en que estás disponible</h2>
+            <div class="grilla-container">
+                <table class="grilla" id="tablaDisponibilidad"></table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MATERIAS -->
+    <div class="panel" id="panel-materias">
+        <div class="card">
+            <h2>Seleccioná las materias que dictás</h2>
+            <div class="check-grid" id="listaMaterias"></div>
+        </div>
+    </div>
+
+    <!-- CURSOS -->
+    <div class="panel" id="panel-cursos">
+        <div class="card">
+            <h2>Seleccioná los cursos en los que trabajás</h2>
+            <div class="check-grid" id="listaCursos"></div>
+        </div>
+    </div>
+
+    <!-- OTRAS ESCUELAS -->
+    <div class="panel" id="panel-otras">
+        <div class="card">
+            <h2>Cargá si trabajás en otro colegio</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nombre del colegio</label>
+                    <input type="text" id="nombreEscuela" placeholder="Ej: Escuela N°5">
+                </div>
+                <div class="form-group">
+                    <label>Día</label>
+                    <select id="diaEscuela">
+                        <option value="lunes">Lunes</option>
+                        <option value="martes">Martes</option>
+                        <option value="miércoles">Miércoles</option>
+                        <option value="jueves">Jueves</option>
+                        <option value="viernes">Viernes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Hora inicio</label>
+                    <input type="time" id="horaInicioEscuela">
+                </div>
+                <div class="form-group">
+                    <label>Hora fin</label>
+                    <input type="time" id="horaFinEscuela">
+                </div>
+            </div>
+            <button class="btn-agregar" onclick="agregarEscuela()">Agregar</button>
+            <div class="lista-escuelas" id="listaEscuelas"></div>
+        </div>
+    </div>
+
+    <!-- ENVIAR -->
+    <div class="panel" id="panel-enviar">
+        <div class="card">
+            <h2>Enviar disponibilidad</h2>
+            <p style="color:#64748b; font-size:14px; margin-bottom:20px; line-height:1.6">
+                Cuando hayas completado todos tus datos (disponibilidad, materias y cursos), 
+                hacé clic en "Enviar" para que la directora pueda revisarlo y armar los horarios.
+            </p>
+            <button class="btn-enviar" id="btnEnviar" onclick="enviarDisponibilidad()">
+                Enviar disponibilidad
+            </button>
+            <p style="font-size:13px; color:#94a3b8; text-align:center; margin-top:12px">
+                Podés seguir editando después de enviar.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const usuario = JSON.parse(localStorage.getItem("usuario"));
+if (!usuario) window.location.href = "/login.html";
+
+document.getElementById("nombreUsuario").textContent = "Bienvenido, " + usuario.nombre;
+
+const DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes"];
+const HORAS = ["07:30","08:30","09:30","10:30","11:30","12:30","13:30","14:30","15:30","16:30","17:30"];
+const headers = { "x-usuario-id": usuario.id, "x-usuario-rol": usuario.rol };
+
+function cambiarTab(nombre, el) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("activo"));
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("activo"));
+    document.getElementById("panel-" + nombre).classList.add("activo");
+    el.classList.add("activo");
+}
+
+function mostrarEstado(estado) {
+    const banner = document.getElementById("estadoBanner");
+    const textos = {
+        pendiente: "Pendiente — Completá tus datos y enviá tu disponibilidad",
+        enviado: "Enviado — La directora está revisando tu disponibilidad",
+        aprobado: "Aprobado — Tu disponibilidad fue aprobada"
+    };
+    banner.className = "estado-banner estado-" + estado;
+    banner.innerHTML = `<span class="dot dot-${estado}"></span> ${textos[estado]}`;
+
+    const btn = document.getElementById("btnEnviar");
+    if (estado === "aprobado") {
+        btn.textContent = "Disponibilidad aprobada";
+        btn.disabled = true;
+    } else if (estado === "enviado") {
+        btn.textContent = "Volver a enviar";
+        btn.disabled = false;
+    }
+}
+
+function construirGrilla(disponibles) {
+    const tabla = document.getElementById("tablaDisponibilidad");
+    let html = "<thead><tr><th>Hora</th>";
+    DIAS.forEach(d => html += `<th>${d.charAt(0).toUpperCase() + d.slice(1)}</th>`);
+    html += "</tr></thead><tbody>";
+    HORAS.forEach(hora => {
+        html += `<tr><td>${hora}</td>`;
+        DIAS.forEach(dia => {
+            const activo = disponibles.some(d => d.dia === dia && d.hora_inicio.slice(0,5) === hora);
+            html += `<td class="${activo ? 'activo' : ''}" data-dia="${dia}" data-hora="${hora}" onclick="toggleDisp(this)"></td>`;
+        });
+        html += "</tr>";
+    });
+    html += "</tbody>";
+    tabla.innerHTML = html;
+}
+
+async function toggleDisp(cell) {
+    const res = await fetch("/disponibilidad", {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ dia: cell.dataset.dia, hora_inicio: cell.dataset.hora })
+    });
+    const data = await res.text();
+    cell.classList.toggle("activo", data === "GUARDADO");
+}
+
+async function cargarMaterias(seleccionadas) {
+    const res = await fetch("/materias", { headers });
+    const materias = await res.json();
+    const cont = document.getElementById("listaMaterias");
+    cont.innerHTML = materias.map(m => {
+        const sel = seleccionadas.some(s => s.id == m.id);
+        return `<label class="check-item ${sel ? 'seleccionado' : ''}" id="mat-${m.id}">
+            <input type="checkbox" ${sel ? 'checked' : ''} onchange="toggleMateria(${m.id}, this)">
+            <span>${m.nombre}</span>
+        </label>`;
+    }).join("");
+}
+
+async function toggleMateria(id, input) {
+    document.getElementById("mat-" + id).classList.toggle("seleccionado", input.checked);
+    await fetch("/docente-materia", {
+        method: input.checked ? "POST" : "DELETE",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ materia_id: id })
+    });
+}
+
+async function cargarCursos(seleccionados) {
+    const res = await fetch("/cursos", { headers });
+    const cursos = await res.json();
+    const cont = document.getElementById("listaCursos");
+    cont.innerHTML = cursos.map(c => {
+        const sel = seleccionados.some(s => s.id == c.id);
+        return `<label class="check-item ${sel ? 'seleccionado' : ''}" id="cur-${c.id}">
+            <input type="checkbox" ${sel ? 'checked' : ''} onchange="toggleCurso(${c.id}, this)">
+            <span>${c.anio}° ${c.division} — ${c.turno}${c.orientacion ? ' · ' + c.orientacion : ''}</span>
+        </label>`;
+    }).join("");
+}
+
+async function toggleCurso(id, input) {
+    document.getElementById("cur-" + id).classList.toggle("seleccionado", input.checked);
+    await fetch("/docente-curso", {
+        method: input.checked ? "POST" : "DELETE",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ curso_id: id })
+    });
+}
+
+let otrasEscuelas = [];
+
+function renderEscuelas() {
+    const cont = document.getElementById("listaEscuelas");
+    if (otrasEscuelas.length === 0) {
+        cont.innerHTML = "<p style='color:#94a3b8;font-size:14px'>No cargaste otras escuelas aún.</p>";
+        return;
+    }
+    cont.innerHTML = otrasEscuelas.map(e => `
+        <div class="escuela-item">
+            <div>
+                <strong>${e.nombre_escuela}</strong>
+                <span style="color:#64748b;margin-left:8px">${e.dia} ${e.hora_inicio.slice(0,5)} - ${e.hora_fin.slice(0,5)}</span>
+            </div>
+            <button class="btn-eliminar" onclick="eliminarEscuela(${e.id})">×</button>
+        </div>
+    `).join("");
+}
+
+async function agregarEscuela() {
+    const nombre = document.getElementById("nombreEscuela").value.trim();
+    const dia = document.getElementById("diaEscuela").value;
+    const hora_inicio = document.getElementById("horaInicioEscuela").value;
+    const hora_fin = document.getElementById("horaFinEscuela").value;
+    if (!nombre || !hora_inicio || !hora_fin) { alert("Completá todos los campos"); return; }
+    await fetch("/otras-escuelas", {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre_escuela: nombre, dia, hora_inicio, hora_fin })
+    });
+    document.getElementById("nombreEscuela").value = "";
+    await cargarOtrasEscuelas();
+}
+
+async function eliminarEscuela(id) {
+    await fetch("/otras-escuelas/" + id, { method: "DELETE", headers });
+    await cargarOtrasEscuelas();
+}
+
+async function cargarOtrasEscuelas() {
+    const res = await fetch("/otras-escuelas/" + usuario.id, { headers });
+    otrasEscuelas = await res.json();
+    renderEscuelas();
+}
+
+async function enviarDisponibilidad() {
+    const btn = document.getElementById("btnEnviar");
+    btn.textContent = "Enviando...";
+    btn.disabled = true;
+    await fetch("/usuarios/" + usuario.id + "/estado", {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ estado: "enviado" })
+    });
+    mostrarEstado("enviado");
+}
+
+function logout() {
+    localStorage.removeItem("usuario");
+    window.location.href = "/login.html";
+}
+
+async function init() {
+    const res = await fetch("/docente-completo", { headers });
+    if (!res.ok) { window.location.href = "/login.html"; return; }
+    const data = await res.json();
+    mostrarEstado(data.estado || "pendiente");
+    construirGrilla(data.disponibilidad || []);
+    await cargarMaterias(data.materias || []);
+    await cargarCursos(data.cursos || []);
+    await cargarOtrasEscuelas();
+}
+
+init();
+</script>
+</body>
+</html>

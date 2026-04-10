@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GestHor — Panel Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            color: #1e293b;
+        }
+
+        header {
+            background: #1e40af;
+            color: white;
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left h1 { font-size: 18px; font-weight: 700; }
+        .header-left span { font-size: 13px; opacity: 0.7; margin-left: 10px; }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.25); }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 24px;
+        }
+
+        .tab {
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab.activo { color: #1e40af; border-bottom-color: #1e40af; }
+
+        .contenido { padding: 24px; max-width: 1100px; margin: 0 auto; }
+        .panel { display: none; }
+        .panel.activo { display: block; }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-header h2 { font-size: 16px; font-weight: 600; }
+
+        /* DOCENTES */
+        .docente-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .docente-item:hover { border-color: #1e40af; background: #f8faff; }
+
+        .docente-info h3 { font-size: 15px; font-weight: 600; }
+        .docente-info p { font-size: 13px; color: #64748b; margin-top: 2px; }
+
+        .docente-actions { display: flex; align-items: center; gap: 10px; }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-pendiente { background: #fef3c7; color: #92400e; }
+        .badge-enviado { background: #dbeafe; color: #1e40af; }
+        .badge-aprobado { background: #d1fae5; color: #065f46; }
+
+        .btn-aprobar {
+            padding: 6px 14px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .btn-aprobar:hover { background: #059669; }
+
+        .btn-ver {
+            padding: 6px 14px;
+            background: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* MODAL */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .overlay.activo { display: flex; }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 { font-size: 18px; font-weight: 700; }
+
+        .btn-cerrar {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #64748b;
+            line-height: 1;
+        }
+
+        .seccion-modal { margin-bottom: 20px; }
+        .seccion-modal h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+        }
+
+        .grilla-mini { border-collapse: collapse; width: 100%; font-size: 12px; }
+        .grilla-mini th {
+            background: #1e40af;
+            color: white;
+            padding: 6px 4px;
+            text-align: center;
+        }
+        .grilla-mini td {
+            width: 40px;
+            height: 28px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+        .grilla-mini td:first-child {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+            padding: 0 6px;
+        }
+        .grilla-mini td.activo { background: #10b981; }
+
+        .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag {
+            padding: 5px 12px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #374151;
+        }
+
+        /* REGISTRO USUARIO */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #1e40af; }
+
+        .btn-primary {
+            padding: 11px 24px;
+            background: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        .btn-primary:hover { background: #1e3a8a; }
+
+        .mensaje {
+            font-size: 14px;
+            margin-top: 12px;
+            min-height: 20px;
+        }
+        .ok { color: #10b981; }
+        .error { color: #ef4444; }
+
+        /* HORARIOS */
+        .btn-generar {
+            padding: 12px 24px;
+            background: #7c3aed;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .btn-generar:hover { background: #6d28d9; }
+
+        .grilla-horario { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 13px; }
+        .grilla-horario th {
+            background: #1e40af;
+            color: white;
+            padding: 10px;
+            text-align: center;
+        }
+        .grilla-horario td {
+            border: 1px solid #e2e8f0;
+            padding: 8px;
+            vertical-align: top;
+            min-width: 120px;
+            min-height: 50px;
+        }
+        .grilla-horario td:first-child {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+            text-align: center;
+        }
+
+        .celda-horario {
+            background: #eff6ff;
+            border-radius: 6px;
+            padding: 6px 8px;
+            margin-bottom: 4px;
+        }
+        .celda-horario .materia { font-weight: 600; color: #1e40af; font-size: 13px; }
+        .celda-horario .docente { font-size: 12px; color: #64748b; }
+        .celda-horario .curso { font-size: 11px; color: #94a3b8; }
+
+        .resumen-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 16px 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            text-align: center;
+        }
+        .stat-card .numero { font-size: 28px; font-weight: 700; color: #1e40af; }
+        .stat-card .label { font-size: 13px; color: #64748b; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <h1>GestHor</h1>
+        <span>Panel de administración</span>
+    </div>
+    <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+</header>
+
+<div class="tabs">
+    <div class="tab activo" onclick="cambiarTab('docentes', this)">Docentes</div>
+    <div class="tab" onclick="cambiarTab('horarios', this)">Horarios</div>
+    <div class="tab" onclick="cambiarTab('registro', this)">Nuevo usuario</div>
+</div>
+
+<div class="contenido">
+
+    <!-- DOCENTES -->
+    <div class="panel activo" id="panel-docentes">
+        <div class="resumen-stats">
+            <div class="stat-card">
+                <div class="numero" id="totalDocentes">0</div>
+                <div class="label">Docentes registrados</div>
+            </div>
+            <div class="stat-card">
+                <div class="numero" id="totalEnviados">0</div>
+                <div class="label">Disponibilidades enviadas</div>
+            </div>
+            <div class="stat-card">
+                <div class="numero" id="totalAprobados">0</div>
+                <div class="label">Aprobados</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Docentes</h2>
+            </div>
+            <div id="listaDocentes"></div>
+        </div>
+    </div>
+
+    <!-- HORARIOS -->
+<div class="panel" id="panel-horarios">
+    <div class="card">
+        <div class="card-header">
+            <h2>Horarios generados</h2>
+            <div style="display:flex;gap:10px">
+                <button class="btn-generar" onclick="generarHorarios()">Generar automáticamente</button>
+                <button class="btn-generar" style="background:#475569" onclick="verHorarios()">Actualizar vista</button>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:20px">
+            <button onclick="cambiarVista('curso', this)"
+                style="padding:8px 18px;border-radius:8px;border:2px solid #1e40af;background:#1e40af;color:white;cursor:pointer;font-weight:600"
+                id="btnVistaCurso">Por curso</button>
+            <button onclick="cambiarVista('docente', this)"
+                style="padding:8px 18px;border-radius:8px;border:2px solid #e2e8f0;background:white;color:#475569;cursor:pointer;font-weight:500"
+                id="btnVistaDocente">Por docente</button>
+        </div>
+
+        <div id="contenidoHorarios"></div>
+    </div>
+</div>
+
+    <!-- REGISTRO -->
+    <div class="panel" id="panel-registro">
+        <div class="card">
+            <div class="card-header">
+                <h2>Crear nuevo usuario</h2>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nombre completo</label>
+                    <input type="text" id="regNombre" placeholder="Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label>Nombre usuario</label>
+                    <input type="text" id="regUsername" placeholder="usuario">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="regPassword" placeholder="••••••••">
+                </div>
+                <div class="form-group">
+                    <label>Rol</label>
+                    <select id="regRol">
+                        <option value="docente">Docente</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+            <input type="hidden" id="regColegio" value="1">
+            <button class="btn-primary" onclick="registrarUsuario()">Crear usuario</button>
+            <p class="mensaje" id="msgRegistro"></p>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL DOCENTE -->
+<div class="overlay" id="overlay" onclick="cerrarModal(event)">
+    <div class="modal" id="modal">
+        <div class="modal-header">
+            <h2 id="modalNombre"></h2>
+            <button class="btn-cerrar" onclick="cerrarModal()">×</button>
+        </div>
+        <div id="modalContenido"></div>
+    </div>
+</div>
+
+<script>
+const usuario = JSON.parse(localStorage.getItem("usuario"));
+if (!usuario || usuario.rol !== "admin") window.location.href = "/login.html";
+
+const headers = {
+    "x-usuario-id": usuario.id,
+    "x-usuario-rol": usuario.rol,
+    "Content-Type": "application/json"
+};
+
+const DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes"];
+const HORAS = ["07:30","08:30","09:30","10:30","11:30","12:30","13:30","14:30","15:30","16:30","17:30","18:30"];
+
+function cambiarTab(nombre, el) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("activo"));
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("activo"));
+    document.getElementById("panel-" + nombre).classList.add("activo");
+    el.classList.add("activo");
+    if (nombre === "horarios") verHorarios();
+}
+
+function logout() {
+    localStorage.removeItem("usuario");
+    window.location.href = "/login.html";
+}
+
+// DOCENTES
+async function cargarDocentes() {
+    const res = await fetch("/docentes", { headers });
+    const docentes = await res.json();
+
+    document.getElementById("totalDocentes").textContent = docentes.length;
+    document.getElementById("totalEnviados").textContent = docentes.filter(d => d.estado === "enviado" || d.estado === "aprobado").length;
+    document.getElementById("totalAprobados").textContent = docentes.filter(d => d.estado === "aprobado").length;
+
+    const cont = document.getElementById("listaDocentes");
+
+    if (docentes.length === 0) {
+        cont.innerHTML = "<p style='color:#94a3b8;font-size:14px'>No hay docentes registrados aún.</p>";
+        return;
+    }
+
+    cont.innerHTML = docentes.map(d => `
+        <div class="docente-item">
+            <div class="docente-info">
+                <h3>${d.nombre}</h3>
+                <p>@${d.username}</p>
+            </div>
+            <div class="docente-actions">
+                <span class="badge badge-${d.estado}">${d.estado}</span>
+                ${d.estado === "enviado" ? `<button class="btn-aprobar" onclick="aprobar(${d.id}, event)">Aprobar</button>` : ""}
+                <button class="btn-ver" onclick="verDocente(${d.id}, '${d.nombre}', event)">Ver datos</button>
+                <button onclick="eliminarUsuario(${d.id}, '${d.nombre}', event)"
+                    style="padding:6px 14px;background:#ef4444;color:white;border:none;border-radius:6px;cursor:pointer;font-size:13px">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    `).join("");
+}
+
+async function aprobar(id, e) {
+    e.stopPropagation();
+    await fetch("/usuarios/" + id + "/estado", {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ estado: "aprobado" })
+    });
+    cargarDocentes();
+}
+
+async function verDocente(id, nombre, e) {
+    if (e) e.stopPropagation();
+
+    const res = await fetch("/docente-completo", {
+        headers: { ...headers, "x-usuario-id": id }
+    });
+    const data = await res.json();
+
+    document.getElementById("modalNombre").textContent = nombre;
+
+    // Grilla disponibilidad
+    let griHtml = "<table class='grilla-mini'><thead><tr><th>Hora</th>";
+    DIAS.forEach(d => griHtml += `<th>${d.slice(0,3)}</th>`);
+    griHtml += "</tr></thead><tbody>";
+    HORAS.forEach(h => {
+        griHtml += `<tr><td>${h}</td>`;
+        DIAS.forEach(d => {
+            const ok = (data.disponibilidad || []).some(x => x.dia === d && x.hora_inicio.slice(0,5) === h);
+            griHtml += `<td class="${ok ? 'activo' : ''}"></td>`;
+        });
+        griHtml += "</tr>";
+    });
+    griHtml += "</tbody></table>";
+
+    const materias = (data.materias || []).map(m => `<span class="tag">${m.nombre}</span>`).join("") || "<span style='color:#94a3b8;font-size:13px'>Sin materias</span>";
+    const cursos = (data.cursos || []).map(c => `<span class="tag">${c.anio}° ${c.division} ${c.turno}${c.orientacion ? ' · ' + c.orientacion : ''}</span>`).join("") || "<span style='color:#94a3b8;font-size:13px'>Sin cursos</span>";
+    const otras = (data.otras_escuelas || []).map(e => `<span class="tag">${e.nombre_escuela} — ${e.dia} ${e.hora_inicio.slice(0,5)}-${e.hora_fin.slice(0,5)}</span>`).join("") || "<span style='color:#94a3b8;font-size:13px'>No trabaja en otras escuelas</span>";
+
+    document.getElementById("modalContenido").innerHTML = `
+        <div class="seccion-modal">
+            <h3>Disponibilidad</h3>
+            <div style="overflow-x:auto">${griHtml}</div>
+        </div>
+        <div class="seccion-modal">
+            <h3>Materias</h3>
+            <div class="tag-list">${materias}</div>
+        </div>
+        <div class="seccion-modal">
+            <h3>Cursos</h3>
+            <div class="tag-list">${cursos}</div>
+        </div>
+        <div class="seccion-modal">
+            <h3>Otras escuelas</h3>
+            <div class="tag-list">${otras}</div>
+        </div>
+    `;
+
+    document.getElementById("overlay").classList.add("activo");
+}
+
+async function eliminarUsuario(id, nombre, e) {
+    e.stopPropagation();
+    if (!confirm(`¿Seguro que querés eliminar a ${nombre}? Se borrarán todos sus datos.`)) return;
+
+    const res = await fetch("/usuarios/" + id, { method: "DELETE", headers });
+    if (res.ok) {
+        cargarDocentes();
+    } else {
+        alert("Error al eliminar el usuario");
+    }
+}
+
+function cerrarModal(e) {
+    if (!e || e.target === document.getElementById("overlay")) {
+        document.getElementById("overlay").classList.remove("activo");
+    }
+}
+
+
+
+// HORARIOS
+let vistaActual = "curso";
+
+function cambiarVista(tipo, btn) {
+    vistaActual = tipo;
+    document.getElementById("btnVistaCurso").style.background = tipo === "curso" ? "#1e40af" : "white";
+    document.getElementById("btnVistaCurso").style.color = tipo === "curso" ? "white" : "#475569";
+    document.getElementById("btnVistaDocente").style.background = tipo === "docente" ? "#1e40af" : "white";
+    document.getElementById("btnVistaDocente").style.color = tipo === "docente" ? "white" : "#475569";
+    verHorarios();
+}
+
+async function generarHorarios() {
+    const btn = document.querySelector(".btn-generar");
+    btn.textContent = "Generando...";
+    btn.disabled = true;
+
+    const res = await fetch("/generar-horarios", { method: "POST", headers });
+    const data = await res.json();
+
+    btn.textContent = "Generar automáticamente";
+    btn.disabled = false;
+
+    if (data.ok) {
+        alert(`✅ ${data.mensaje}\nTotal de bloques asignados: ${data.total}`);
+        verHorarios();
+    } else {
+        alert("Error al generar horarios");
+    }
+}
+
+async function verHorarios() {
+    const cont = document.getElementById("contenidoHorarios");
+    cont.innerHTML = "<p style='color:#94a3b8'>Cargando...</p>";
+
+    const DIAS = ["lunes","martes","miércoles","jueves","viernes"];
+    const HORAS = ["07:30","08:30","09:30","10:30","11:30","12:30","13:30","14:30","15:30","16:30","17:30"];
+
+    const url = vistaActual === "curso" ? "/horarios/por-curso" : "/horarios/por-docente";
+    const res = await fetch(url, { headers });
+    const data = await res.json();
+    const grupos = Object.keys(data);
+
+    if (grupos.length === 0) {
+        cont.innerHTML = "<p style='color:#94a3b8;font-size:14px'>No hay horarios generados todavía. Hacé clic en \"Generar automáticamente\".</p>";
+        return;
+    }
+
+    cont.innerHTML = grupos.map(grupo => {
+        const filas = data[grupo];
+
+        let tabla = `
+            <h3 style="font-size:15px;font-weight:700;margin-bottom:12px;color:#1e293b">${grupo}</h3>
+            <div style="overflow-x:auto;margin-bottom:28px">
+            <table class="grilla-horario">
+                <thead><tr><th>Hora</th>
+                ${DIAS.map(d => `<th>${d.charAt(0).toUpperCase() + d.slice(1)}</th>`).join("")}
+                </tr></thead><tbody>
+        `;
+
+        HORAS.forEach(hora => {
+            tabla += `<tr><td>${hora}</td>`;
+            DIAS.forEach(dia => {
+                const celdas = filas.filter(f =>
+                    f.dia === dia && f.hora_inicio.slice(0,5) === hora
+                );
+                tabla += "<td>";
+                celdas.forEach(c => {
+                    tabla += `
+                        <div class="celda-horario">
+                            <div class="materia">${c.materia_nombre}</div>
+                            <div class="docente">${vistaActual === "curso" ? c.docente_nombre : `${c.anio}° ${c.division}`}</div>
+                        </div>
+                    `;
+                });
+                tabla += "</td>";
+            });
+            tabla += "</tr>";
+        });
+
+        tabla += "</tbody></table></div>";
+        return tabla;
+    }).join("");
+}
+
+// REGISTRO
+async function registrarUsuario() {
+    const nombre = document.getElementById("regNombre").value.trim();
+    const username = document.getElementById("regUsername").value.trim();
+    const password = document.getElementById("regPassword").value;
+    const rol = document.getElementById("regRol").value;
+    const colegio_id = 1;
+
+    const msg = document.getElementById("msgRegistro");
+
+    if (!nombre || !username || !password) {
+        msg.className = "mensaje error";
+        msg.textContent = "Completá todos los campos";
+        return;
+    }
+
+    const res = await fetch("/usuarios", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ nombre, username, password, rol, colegio_id })
+    });
+
+    const texto = await res.text();
+
+    if (res.ok) {
+        msg.className = "mensaje ok";
+        msg.textContent = "Usuario creado correctamente";
+
+        document.getElementById("regNombre").value = "";
+        document.getElementById("regUsername").value = "";
+        document.getElementById("regPassword").value = "";
+
+        cargarDocentes();
+    } else {
+        msg.className = "mensaje error";
+        msg.textContent = texto;
+    }
+}
+
+// INIT
+cargarDocentes();
+</script>
+</body>
+</html>
